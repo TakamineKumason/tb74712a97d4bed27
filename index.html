@@ -738,12 +738,12 @@ const flash=s=>{msg=s;msgUntil=t+3;};
 trayEl.addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
   if(id==='tongs'){gather();return;}
   const st=e.target.closest('[data-step]');if(st&&(id==='time'||id==='log')){stepPick(id,+st.dataset.step);return;}
-  if(id==='time'){if(logs.some(L=>L.lit&&!L.done)){const m=ADD_M[addSel];if(timerEnd===null){flash('時間の追加は火がついてから');return;}timerEnd+=m*60;const ty=nearestType(timerEnd-simT);addItem(ty,{kind:'lay',yaw:R2(0,Math.PI),cx:R2(-0.06,0.06),cz:R2(-0.06,0.06),stack:0,drop:0.4,isTop:true});flash(`${fmtMin(m)}追加しました`);refreshPick();return;}buildSet(setMin);flash(`${fmtMin(setMin)}の焚火を組みました。マッチで火をつけます`);return;}
+  if(id==='time'){if(logs.some(L=>L.lit&&!L.done)){const m=ADD_M[addSel];if(timerEnd===null){flash('時間の追加は火がついてから');return;}timerEnd+=m*60;jr(['t',m*60]);const ty=nearestType(timerEnd-simT);addItem(ty,{kind:'lay',yaw:R2(0,Math.PI),cx:R2(-0.06,0.06),cz:R2(-0.06,0.06),stack:0,drop:0.4,isTop:true});flash(`${fmtMin(m)}追加しました`);refreshPick();return;}buildSet(setMin);flash(`${fmtMin(setMin)}の焚火を組みました。マッチで火をつけます`);return;}
   if(id==='log'){if(!logs.some(L=>L.lit&&!L.done)){flash('薪をくべるのは火がついてから');return;}const al=allowedLogs();if(!al.length){flash('くべられる小さい薪がありません');return;}const ty=al[Math.min(logSel,al.length-1)];addItem(ty,{kind:'lay',yaw:R2(0,Math.PI),cx:R2(-0.06,0.06),cz:R2(-0.06,0.06),stack:0,drop:0.4});flash(`${SIZE_N[TYPES.indexOf(ty)-2]}をくべました`);return;}
   if(id==='match'){   // まだ火のついていない紙・松ぼっくり、なければ小枝・細い枝へマッチを持っていく
     const tg=logs.find(L=>!L.lit&&L.tinder)||logs.find(L=>!L.lit&&(L.ty.id==='w1'||L.ty.id==='w2'));
     if(!tg){flash('マッチで火がつく物（紙・松ぼっくり・5分・10分の薪）がありません');return;}
-    matchAuto={L:tg,time:3};auMatch();return;}
+    matchAuto={L:tg,time:3};jr(['m']);auMatch();return;}
   const ty=TY[id];const sl=autoSlot(ty);if(!sl){flash('紙と松ぼっくりは真ん中に5つまでです');return;}
   addItem(ty,sl);dark=Math.min(dark,0.3);});
 addEventListener('pointermove',e=>{if(!drag)return;
@@ -757,13 +757,13 @@ addEventListener('pointerup',()=>{if(!drag)return;if(drag.id!=='match'&&drag.sl)
   drag=null;ghost.visible=false;matchObj.visible=false;});
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));});
 function clearAll(){fireStart=null;fireEnd=-1;timerEnd=null;spawnQ.length=0;matchAuto=null;[...logs].forEach(removeItem);ashMass=0;coalHeat=0;coalRaw=0;everLit=false;dark=0;smokeAmt=0;ck.forEach(o=>{o.age=1;o.land=false;});remn.forEach(m=>{scene.remove(m);m.geometry.dispose();(Array.isArray(m.material)?m.material:[m.material]).forEach(x=>{if(x){if(x.map&&x.map!==WHITE)x.map.dispose();x.dispose();}});});remn.length=0;clearAsh();}
-document.getElementById('clear').onclick=clearAll;
+document.getElementById('clear').onclick=()=>{clearAll();J=null;jSave();};
 // 見比べ用：火付け（紙1つ・松ぼっくり2つ・小枝3本を真ん中に寝かせる）＋ 選んだ薪だけを6本立てかけて、紙に火をつける
 const maxLogIdx=()=>logs.reduce((m,L)=>L.tinder||L.u>=0.999?m:Math.max(m,L.ty.T),-1);let offT=0;
 const fmtMin=m=>m>=60?(m%60?`${Math.floor(m/60)}時間${m%60}分`:`${m/60}時間`):`${m}分`;
 const nearestType=sec=>TYPES.filter(t=>t.kind==='log'&&!t.split).reduce((b,t)=>Math.abs(Math.log(t.T/sec))<Math.abs(Math.log(b.T/sec))?t:b);
 function buildSet(min){setT=min*60;buildWith(nearestType(setT).id,false,setT);}
-function buildWith(id,light=true,T){clearAll();const ty=TY[id];if(T===undefined)T=ty.T;setT=T;const add=(a,b)=>spawnQ.push([a,b]);
+function buildWith(id,light=true,T){clearAll();if(!jOff){J=null;jr(['b',id,light,T===undefined?null:T]);}const ty=TY[id];if(T===undefined)T=ty.T;setT=T;const add=(a,b)=>spawnQ.push([a,b]);
   [0,1,2].forEach(i=>add(i?TY.cone:TY.paper,{kind:'tinder',spot:tinderSpots[i]}));
   const lv=TYPES.indexOf(ty)-2;
   if(lv>0)[0.3,1.4,2.5].forEach((yaw,k)=>add(TY.w1,{kind:'lay',yaw:yaw+R2(-0.3,0.3),cx:R2(-0.03,0.03),cz:R2(-0.03,0.03),stack:0,drop:0.08+k*0.03}));
@@ -1040,11 +1040,11 @@ setScene(SCENE);
 {const ts=document.getElementById('todsel');ts.value=TOD;ts.onchange=()=>{TOD=ts.value;setScene(SCENE);setQ('tod',TOD);ts.blur();};}
 {const sc=document.getElementById('scenesel');sc.value=SCENE;sc.onchange=()=>{setScene(sc.value);setQ('scene',sc.value);sc.blur();};}
 // ===== 毎コマ =====
-let coalRaw=0,endFade=1,simT=0,fireStart=null,fireEnd=-1,timerEnd=null,setT=1800,physAcc=0,t=0,prev=performance.now(),nz=0,flameLevel=0,H=0,ashMass=0,coalHeat=0,everLit=false,smokeT0=null,dark=0,adapt=0,darkE=0,gf=1,gfT=0,gfTo=1,flS=0,smokeAmt=0,heatS=0.5;
+let coalRaw=0,endFade=1,simT=0,fireStart=null,fireEnd=-1,timerEnd=null,setT=1800,physAcc=0,t=0,prev=performance.now(),prevW=Date.now(),nz=0,flameLevel=0,H=0,ashMass=0,coalHeat=0,everLit=false,smokeT0=null,dark=0,adapt=0,darkE=0,gf=1,gfT=0,gfTo=1,flS=0,smokeAmt=0,heatS=0.5;
 const tmpV=new THREE.Vector3();
 let simLag=0,lastF=performance.now();
 function frame(now,bg){now=performance.now();lastF=now;
-  const gap=Math.max(0,(now-prev)/1000);const dt=Math.max(0.001,Math.min(0.05,gap));prev=now;simLag+=Math.max(0,gap-dt)*speed;const cu=Math.min(simLag,Math.max(20,simLag*0.25));simLag-=cu;t+=dt;const sdt=dt*speed+cu;simT+=sdt;
+  const nW=Date.now(),gW=(nW-prevW)/1000;prevW=nW;const gap=Math.max(0,(now-prev)/1000,Math.min(gW,604800));const dt=Math.max(0.001,Math.min(0.05,gap));prev=now;simLag+=Math.max(0,gap-dt)*speed;const cu=RP?(spawnQ.length||matchAuto||!RP.go?0:Math.min(simLag,60)):Math.min(simLag,Math.max(20,simLag*0.25));simLag-=cu;t+=dt;const sdt=dt*speed+cu;simT+=sdt;
   nz+=(R(-1,1)-nz)*Math.min(1,dt*8);
   const flick=0.92+0.05*Math.sin(t*2.1)+0.03*Math.sin(t*5.3+1)+0.03*nz;
   heatS+=(Math.min(1,0.3+flameLevel*1.1)-heatS)*Math.min(1,dt*1.5);const heat=heatS;
@@ -1061,7 +1061,8 @@ function frame(now,bg){now=performance.now();lastF=now;
 
   {const g=t-gatherT;const k=g<MAG_T?Math.sin(Math.PI*g/MAG_T):0;tongs.position.copy(TONGS_HOME).lerp(new THREE.Vector3(0.32,0.3,0.26),k);tongs.rotation.z=TONGS_RZ*(1-k)-0.15*k;tongs.rotation.y=TONGS_RY+(-0.67-TONGS_RY)*k;}
   offT-=dt;if(offT<=0){offT=0.3;refreshPick();}
-  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const q=spawnQ.shift();if(q==='light'){const P0=logs.find(L=>L.ty.id==='paper');if(P0){P0.lit=true;fireStart=simT;}}else window.__add(q[0],q[1]);spawnT=0.12;}
+  spawnT-=dt;if(spawnQ.length&&spawnT<=0){const q=spawnQ.shift();if(q==='light'){const P0=logs.find(L=>L.ty.id==='paper');if(P0){P0.lit=true;fireStart=simT;}}else{jOff++;window.__add(q[0],q[1]);jOff--;}spawnT=RP?0.04:0.12;}
+  if(RP){jOff++;while(RP.q.length&&RP.q[0][0]<=simT-RP.s0&&!spawnQ.length&&!matchAuto)jDo(RP.q.shift()[1]);jOff--;RP.go=1;if(fireStart!==null&&RP.fs!=null&&!RP.fsd){fireStart=RP.s0+RP.fs;RP.fsd=1;}if(!RP.q.length&&!spawnQ.length&&!matchAuto&&simLag<1){RP=null;jSave();}}
   // 燃え進み・火の移り（v15：炎だけでなく熾火の熱でも火が移る）
   let Hn=0,ember=0,auTn=0,auWn=0,auAll=0;
   // v14：物理を進め、見た目（薪の位置と向き）を物理に合わせる。燃えて細った分だけ当たり判定も細くする
@@ -1266,6 +1267,16 @@ function auToggle(){AU.on=!AU.on;if(AU.master)AU.master.gain.setTargetAtTime(auG
 addEventListener('pointerdown',auInit);addEventListener('keydown',auInit);addEventListener('touchend',auInit);addEventListener('click',auInit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auWake();});addEventListener('pageshow',auWake);addEventListener('focus',auWake);window.__AU=AU;
 let WL=null;function wlGet(){if(WL||document.hidden||!navigator.wakeLock)return;navigator.wakeLock.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null;});}).catch(()=>{});}
 wlGet();addEventListener('pointerdown',wlGet);addEventListener('click',wlGet);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wlGet();});addEventListener('pageshow',wlGet);window.__WL=()=>!!WL&&!WL.released;
+var J=null,RP=null,jOff=0,JL=false;
+function jr(a){if(jOff||!JL)return;if(!J)J={s0:simT,j:[]};J.j.push([+(simT-J.s0).toFixed(2),a]);jSave();}
+function jSave(){if(!JL||RP)return;try{if(!J){localStorage.removeItem('takibiFire');return;}localStorage.setItem('takibiFire',JSON.stringify({j:J.j,s:simT-J.s0,w:Date.now(),sp:speed,fs:fireStart===null?null:fireStart-J.s0,e:timerEnd===null?null:timerEnd-J.s0}));}catch(_){}}
+function jSer(sl){const o={k:sl.kind};[['yaw','y'],['cx','cx'],['cz','cz'],['stack','st'],['drop','dr'],['dh','dh'],['lifeT','lt'],['isTop','top']].forEach(([a,b])=>{if(sl[a]!==undefined)o[b]=sl[a];});if(sl.slot){o.li=leanSlots.indexOf(sl.slot);o.ring=sl.slot.ring;o.az=sl.slot.az;}if(sl.spot)o.ti=tinderSpots.indexOf(sl.spot);return o;}
+function jDe(o){const sl={kind:o.k};[['yaw','y'],['cx','cx'],['cz','cz'],['stack','st'],['drop','dr'],['dh','dh'],['lifeT','lt'],['isTop','top']].forEach(([a,b])=>{if(o[b]!==undefined)sl[a]=o[b];});if(o.k==='lean')sl.slot=o.li>=0?leanSlots[o.li]:{ring:o.ring,az:o.az,occ:null};if(o.k==='tinder')sl.spot=tinderSpots[o.ti]||tinderSpots.find(s=>!s.occ);return sl;}
+function jDo(a){try{const k=a[0];if(k==='b')buildWith(a[1],a[2],a[3]==null?undefined:a[3]);else if(k==='a'){const ty=TY[a[1]];if(ty)addItem(ty,jDe(a[2]));}else if(k==='t'){if(timerEnd!==null)timerEnd+=a[1];}else if(k==='m'){const tg=logs.find(L=>!L.lit&&L.tinder)||logs.find(L=>!L.lit&&(L.ty.id==='w1'||L.ty.id==='w2'));if(tg){tg.lit=true;tg.litAt=simT;if(fireStart===null)fireStart=simT;}}else if(k==='g')gather();}catch(e){console.warn('replay',e);}}
+{const _a=addItem;addItem=function(ty,sl){if(!jOff&&JL&&sl&&ty)jr(['a',ty.id,jSer(sl)]);return _a(ty,sl);};const _g=gather;gather=function(){jr(['g']);return _g();};}
+function jLoad(){let d=null;try{d=JSON.parse(localStorage.getItem('takibiFire')||'null');}catch(_){}JL=true;if(!d||!Array.isArray(d.j)||qs.has('fresh'))return;const el=Math.max(0,(Date.now()-d.w)/1000);const tg=d.s+(d.fs==null?0:el*(d.sp||1));if(d.e!=null&&tg>d.e+1800){J=null;jSave();return;}RP={q:d.j.slice(),s0:simT,fs:d.fs};J={s0:simT,j:d.j};simLag+=tg;}
+setTimeout(jLoad,0);setInterval(jSave,5000);document.addEventListener('visibilitychange',()=>{if(document.hidden)jSave();});addEventListener('pagehide',jSave);
+window.__J=()=>({J:J&&J.j.length,RP:!!RP,lag:+simLag.toFixed(1),simT:+simT.toFixed(1),fs:fireStart,te:timerEnd});
 document.getElementById('snd').onclick=auToggle;
 {const v=document.getElementById('vol');v.value=Math.round(AU.vol*100);v.oninput=()=>{AU.vol=v.value/100;localStorage.setItem('takibiVol',v.value);if(AU.master)AU.master.gain.setTargetAtTime(auGain(),AU.ctx.currentTime,0.05);};}
 {const a=document.getElementById('sset'),b=document.getElementById('smatch');a.innerHTML=SND_SETS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');b.innerHTML=MATCHES.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
