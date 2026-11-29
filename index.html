@@ -1207,14 +1207,16 @@ const MATCHES=[['m2','録音のマッチ 1'],['m1','録音のマッチ 2'],['syn
 const AU={ctx:null,on:true,buf:{},ready:false,vol:+(localStorage.getItem('takibiVol')??50)/100,set:'camp3',match:'m1',beds:[]};
 if(!SND_SETS.some(a=>a[0]===AU.set))AU.set='camp3';if(!MATCHES.some(a=>a[0]===AU.match))AU.match='m1';
 const auGain=()=>AU.on?1.6*AU.vol*AU.vol:0;
-function auInit(){if(AU.ctx){if(AU.ctx.state!=='running')AU.ctx.resume();return;}if(!window.SND_DATA)return;const C=new AudioContext();AU.ctx=C;
+function auRebuild(){[AU.beds,AU.seaN,AU.rainN,AU.kN].forEach(a=>(a||[]).forEach(n=>{try{n.stop();}catch(_){}}));AU.beds=[];AU.seaN=AU.rainN=AU.kN=null;const C0=AU.ctx;AU.ctx=null;AU.ready=false;AU.master=null;AU.tryAt=0;try{C0.close();}catch(_){}auInit();}
+function auWake(){const C=AU.ctx;if(C&&C.state!=='running'&&C.state!=='closed')C.resume().catch(()=>{});}
+function auInit(){if(AU.ctx){const C0=AU.ctx;if(C0.state==='running'){AU.tryAt=0;return;}const n=performance.now();if(C0.state==='closed'||(AU.tryAt&&n-AU.tryAt>1000)){auRebuild();return;}if(!AU.tryAt)AU.tryAt=n;C0.resume().catch(()=>{});return;}if(!window.SND_DATA)return;const C=new AudioContext();AU.ctx=C;C.onstatechange=()=>{if(C.state==='running')AU.tryAt=0;};
   const comp=C.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=8;comp.ratio.value=3;comp.attack.value=0.004;comp.release.value=0.25;
   AU.master=C.createGain();AU.master.gain.value=auGain();AU.lp=C.createBiquadFilter();AU.lp.type='lowpass';AU.lp.frequency.value=8000;AU.lp.Q.value=0.4;
   AU.lp.connect(comp);comp.connect(AU.master);AU.master.connect(C.destination);AU.an=C.createAnalyser();AU.an.fftSize=2048;AU.master.connect(AU.an);
   const nb=C.createBuffer(1,C.sampleRate,C.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=nb;
   AU.gMain=C.createGain();AU.gTin=C.createGain();AU.gEmb=C.createGain();[AU.gMain,AU.gTin,AU.gEmb].forEach(g=>{g.gain.value=0;g.connect(AU.lp);});
   const dec=b=>{const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return C.decodeAudioData(u.buffer);};
-  const keys=Object.keys(SND_DATA).filter(k=>typeof SND_DATA[k]==='string');
+  const keys=Object.keys(SND_DATA).filter(k=>typeof SND_DATA[k]==='string'&&!AU.buf[k]);
   Promise.all(keys.map(k=>dec(SND_DATA[k]).then(b=>{AU.buf[k]=b;}))).then(()=>{AU.ready=true;auStartSet();}).catch(e=>console.warn('sound',e));}
 function auStartSet(){if(!AU.ready)return;const C=AU.ctx,id=AU.set,b=AU.buf[id];AU.beds.forEach(s=>{try{s.stop();}catch(_){}});AU.beds=[];
   const src=(buf,off,rate=1)=>{const s=C.createBufferSource();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;s.start(0,off%buf.duration);AU.beds.push(s);return s;};
@@ -1261,7 +1263,7 @@ function auUpdate(dt){if(!AU.ready)return;const C=AU.ctx,now=C.currentTime,co=Ma
   let m=14*T*dt;while(m>0){if(Math.random()<Math.min(1,m))auTick();m-=1;}}
 function auTick(){const C=AU.ctx,I=AU.popIdx;if(!I)return;const k=I[Math.floor(Math.random()*I.length)];const s=C.createBufferSource();s.buffer=AU.pops;s.playbackRate.value=1.4+Math.random()*0.6;const g=C.createGain();g.gain.value=0.03+0.07*Math.random();s.connect(g);g.connect(auOut((Math.random()-0.5)*0.5));s.start(C.currentTime+Math.random()*0.05,k[0],Math.min(k[1],0.04));}
 function auToggle(){AU.on=!AU.on;if(AU.master)AU.master.gain.setTargetAtTime(auGain(),AU.ctx.currentTime,0.1);document.getElementById('snd').textContent=AU.on?'音 あり':'音 なし';}
-addEventListener('pointerdown',auInit);addEventListener('keydown',auInit);
+addEventListener('pointerdown',auInit);addEventListener('keydown',auInit);addEventListener('touchend',auInit);addEventListener('click',auInit);document.addEventListener('visibilitychange',()=>{if(!document.hidden)auWake();});addEventListener('pageshow',auWake);addEventListener('focus',auWake);window.__AU=AU;
 document.getElementById('snd').onclick=auToggle;
 {const v=document.getElementById('vol');v.value=Math.round(AU.vol*100);v.oninput=()=>{AU.vol=v.value/100;localStorage.setItem('takibiVol',v.value);if(AU.master)AU.master.gain.setTargetAtTime(auGain(),AU.ctx.currentTime,0.05);};}
 {const a=document.getElementById('sset'),b=document.getElementById('smatch');a.innerHTML=SND_SETS.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');b.innerHTML=MATCHES.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
