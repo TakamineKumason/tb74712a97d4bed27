@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>焚火タイマー ローポリ3D 試し v168</title>
+<title>焚火タイマー ローポリ3D 試し v169</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#cdb9a0;touch-action:none;user-select:none}
 canvas{display:block}
@@ -80,7 +80,7 @@ body.wopen #win{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
 </head>
 <body>
 <div id="ui">
-  試し v168（ゲーム本体ではありません）<br>
+  試し v169（ゲーム本体ではありません）<br>
   視点＝右ドラッグで回す・ホイールで寄る／離れる・ホイールを押したままドラッグで動かす<br>
   下の棚の左の枠＝時間（マウスのホイールで選んで押すと組む。火がついたあとは「時間を追加」になる）。その右の枠＝くべる薪（ホイールで選んで押す。タイマーは変わらない）。→ 「マッチ」で火をつける。焚火台の右手前の<b>火箸</b>（棚の「火箸で寄せる」でも同じ）を押すと、燃え残りを皿の中に並べ直す（向きはばらばら）<br>
   早送り <button data-sp="1" class="on">1倍</button> <button data-sp="5">5倍</button> <button data-sp="20">20倍</button> <button data-sp="100">100倍</button>
@@ -920,7 +920,7 @@ function ringToggle(){if(ringOpen)ringClose();else ringShow();}
 function ringAdd(id){const ty=TY[id];if(!ty)return;
   if(fireStart!==null&&!logs.some(L=>!L.tinder)){clearAll();J=null;}
   if(fireStart===null&&!logs.some(L=>!L.tinder)&&!logs.some(L=>L.tinder&&!L.lit))[TY.paper,TY.cone,TY.cone].forEach(t2=>{const s2=autoSlot(t2);if(s2)addItem(t2,s2);});
-  const sl=fireStart!==null?{kind:'lay',yaw:R2(0,Math.PI),cx:R2(-0.06,0.06),cz:R2(-0.06,0.06),stack:0,drop:0.4}:autoSlot(ty);if(!sl)return;addItem(ty,sl);dark=Math.min(dark,0.3);}
+  const kin=ty.id==='w1'||ty.id==='w2',kk=logs.filter(L=>!L.tinder&&(L.ty.id==='w1'||L.ty.id==='w2')===kin).length;let sl;if(fireStart!==null)sl={kind:'lay',yaw:R2(0,Math.PI),cx:R2(-0.06,0.06),cz:R2(-0.06,0.06),stack:0,drop:0.4};else if(kin)sl={kind:'lay',yaw:[0.3,1.4,2.5][kk%3]+R2(-0.3,0.3),cx:R2(-0.03,0.03),cz:R2(-0.03,0.03),stack:0,drop:0.08+Math.min(kk,6)*0.03};else{const yaw=(kk%2?Math.PI/4:-Math.PI/4)+R2(-0.35,0.35),off=(((kk>>1)%2)?1:-1)*R2(0.03,0.09);sl=(STAND==='h'||STAND==='k')&&ty.len>=0.4?{kind:'lean',slot:{ring:0,az:kk*2.4+R2(-0.2,0.2),occ:null}}:{kind:'lay',yaw:STAND==='m'?R2(-0.15,0.15):yaw,cx:STAND==='m'?0:-Math.sin(yaw)*off,cz:STAND==='m'?((kk%3)-1)*0.12:Math.cos(yaw)*off,stack:0,drop:0.06+Math.min(kk,8)*0.05};}if(!sl)return;addItem(ty,sl);dark=Math.min(dark,0.3);}
 function ringPick(id,b,i){if(id==='match'){if(b.classList.contains('off')){flash(matchAuto?'マッチで火をつけています':'先に薪を入れてください');return;}trayEl.querySelector('[data-id="match"]').click();ringClose();return;}
   if(id==='clear'){document.getElementById('clear').click();ringState();return;}
   const [x,y]=ringXY(i);const rb=b.querySelector('.rb'),fl=rb.cloneNode(true);fl.style.cssText='position:absolute;left:0;top:0;animation:none;pointer-events:none';ringEl.append(fl);
@@ -1757,7 +1757,7 @@ const SV={dawn:'<path d="M2 17h20M5 20.5h14"/><path d="M6.5 17a5.5 5.5 0 0 1 11 
  document.querySelectorAll('.note').forEach(n=>n.addEventListener('click',()=>refs.forEach(f=>f())));
  sec.sv.append(row('音',$('snd')),row('音量',$('vol')),row('ぼけ',$('dofr')),row('ピント','焚火',$('dofp'),'奥'),row('視野角','狭い',$('fovr'),'広い'),row('視点',$('camreset')),...(()=>{const ins={};const mk=(lab,k,key)=>{const i=document.createElement('input');ins[k]=i;i.type='range';i.min=0;i.max=100;i.value=Math.round(EYE[k]*100);i.oninput=()=>{EYE[k]=i.value/100;localStorage.setItem(key,i.value);};return row(lab,i);};const rs=document.createElement('button');rs.textContent='初期値に戻す';rs.onclick=()=>{EYE.a=0.7;EYE.b=0.5;ins.a.value=70;ins.b.value=50;localStorage.removeItem('takibiEyeA2');localStorage.removeItem('takibiEyeB2');};return [mk('目の慣れ','a','takibiEyeA2'),mk('まぶしさのもや','b','takibiEyeB2'),row('',rs)];})(),txt('火に近づいたときの見え方（左いっぱいで無し）：目の慣れ＝火の近くの暗がりほど黒く沈む／まぶしさのもや＝火のまわりに薄い橙のもや'),txt('視点＝右ドラッグで回す・ホイールで寄る／離れる・ホイールを押したままドラッグで動かす'));
  const sp=[...document.querySelectorAll('#ui button[data-sp]')];const st=$('st');const stw=document.createElement('div');stw.className='note2';stw.append('いま：',st);
- sec.dv.append(txt('試し v168（ゲーム本体ではありません）'),row('早送り',...sp),stw);
+ sec.dv.append(txt('試し v169（ゲーム本体ではありません）'),row('早送り',...sp),stw);
  $('vol').style.width=$('dofr').style.width='';$('dofp').style.width='100px';$('fovr').style.width='100px';}
 window.__T={cushG,sheetG,chairG,coolerG,catG,hamG,radioG,pupG,tentG,fireRoot,pileG,matG,tableG,lampG,chairG,cupG,coffeeG,mesG,bikeG,scootG,scene,camera,renderer,orbit,get standG(){return standG},tarpG,dof,tripodG,kettleG,gearLayout};window.__kettle=m=>kettleStart(m);window.__lamp=m=>lampStart(m);window.__gear=o=>{if('mes' in o)MES=o.mes;for(const k of ['chair','cup','coffee'])if(k in o){if(k==='chair')CHAIR=o[k];if(k==='cup')CUP=o[k];if(k==='coffee')COFFEE=o[k];}if('pile' in o)PILE=o.pile;if('mat' in o)MAT=o.mat;if('table' in o)TABLE=o.table;if('tarp' in o)TARP=o.tarp;};window.__gearPos=(k,x,y,z)=>{({mat:matG,table:tableG,pile:pileG})[k].position.set(x,y,z);};
 window.__add=addItem;
