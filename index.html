@@ -1184,10 +1184,10 @@ function frame(now,bg){now=performance.now();lastF=now;
   smokeU.t.value=t;smokeU.warm.value=coalHeat;smokeU.amt.value=smokeAmt*(1-0.3*dark);
   const fy=Math.atan2(camera.position.x,camera.position.z);smokeMesh.rotation.y=fy;
   // 燃えている物が1つでもあれば暗くしない（v18：v11〜v17 はこの行の後半が直前のコメントに飲まれて、真っ暗にならなかった）
-  const darkT=everLit&&!drag&&!logs.some(L=>L.lit)&&flameLevel<0.01&&coalHeat<0.01?1:0;dark+=(darkT-dark)*Math.min(1,dt*(darkT?0.35:2.5));adapt=darkT&&dark>0.9?Math.min(1,adapt+dt/10):Math.max(0,adapt-dt*2);darkE=dark*(1-0.62*ss(0,1,adapt));
+  const darkT=everLit&&!drag&&!logs.some(L=>L.lit)&&flameLevel<0.01&&coalHeat<0.01?1:0;dark+=(darkT-dark)*Math.min(1,dt*(darkT?0.35:2.5));adapt=darkT&&dark>0.9?Math.min(1,adapt+dt/10):Math.max(0,adapt-dt*2);darkE=0;
   const nLit=logs.filter(L=>L.lit).length;const lastD=logs.reduce((m,L)=>L.deadline!==undefined?Math.max(m,L.deadline):m,-1);
   const remTxt=lastD>simT?`（参考：いちばん遅く燃え尽きる物まで あと ${Math.floor((lastD-simT)/60)}分${String(Math.floor((lastD-simT)%60)).padStart(2,'0')}秒）`:'';
-  stEl.textContent=t<msgUntil?msg:!logs.length&&!everLit?'まだ何も置いていない':nLit===0&&!everLit?'置いた（まだ火はついていない）':flameLevel>0.05||nLit>0?`燃えている（火のついた物 ${nLit} / ${logs.length}）${remTxt}`:coalHeat>0.06?'熾火':smokeAmt>0.05?'火が消えた（タイマー終了）→ 煙':adapt>0.05?'真っ暗 → 目が慣れてうっすら見える':'真っ暗';
+  stEl.textContent=t<msgUntil?msg:!logs.length&&!everLit?'まだ何も置いていない':nLit===0&&!everLit?'置いた（まだ火はついていない）':flameLevel>0.05||nLit>0?`燃えている（火のついた物 ${nLit} / ${logs.length}）${remTxt}`:coalHeat>0.06?'熾火':smokeAmt>0.05?'火が消えた（タイマー終了）→ 煙':'火が消えた';
 
   orbit.update();{const tg=orbit.target,r=Math.hypot(tg.x,tg.z);if(!window.__free&&r>1.2){tg.x*=1.2/r;tg.z*=1.2/r;}if(!window.__free)tg.y=Math.min(1.2,Math.max(0,tg.y));}camSway.set(0,0,0);{const d=orbit.target.clone().sub(camera.position),a=Math.sin(t*0.05)*0.014,c=Math.cos(a),sn=Math.sin(a);camLook.set(d.x*c+d.z*sn,d.y,-d.x*sn+d.z*c).add(camera.position);}camera.lookAt(camLook);
   const gv=ghost.visible;sparks.visible=smokeMesh.visible=ghost.visible=false;   // 1) 奥行きだけ（炎の粒が薪の陰に隠れるように）
