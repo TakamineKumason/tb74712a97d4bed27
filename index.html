@@ -1258,8 +1258,8 @@ function auMatch(){if(!AU.ready)return;const C=AU.ctx,x=0.25;
   const g3=C.createGain();g3.gain.setValueAtTime(0.0001,t0+0.3);g3.gain.exponentialRampToValueAtTime(0.06,t0+0.42);g3.gain.exponentialRampToValueAtTime(0.025,t0+0.9);g3.gain.exponentialRampToValueAtTime(0.0001,t0+1.8);
   s3.connect(f);f.connect(g3);g3.connect(auOut(x));s3.start(t0+0.3);s3.stop(t0+1.9);auNoise(x,0.05,0.32,'lowpass',260,180,0.5,0.06,0.5);}
 function auUpdate(dt){if(!AU.ready)return;const C=AU.ctx,now=C.currentTime,co=Math.min(1,coalHeat),I=Math.min(1,auW/0.55),T=Math.min(1,auT/1.5),lit=logs.some(L=>L.lit&&!L.done);
-  AU.gMain.gain.setTargetAtTime(({camp1:1.8,camp2:1.1,camp3:2.4}[AU.set]||1)*(0.75*Math.pow(I,1.2)+0.1*T),now,1.2);AU.gTin.gain.setTargetAtTime(0,now,0.3);
-  AU.gEmb.gain.setTargetAtTime((AU.set==='danro'?0.9:1.3)*co*(1-0.6*I),now,0.8);AU.lp.frequency.setTargetAtTime(1200+6800*Math.min(1,Math.max(I*1.3,0.6*T)+co*0.12),now,0.8);
+  AU.gMain.gain.setTargetAtTime(({camp1:1.8,camp2:1.1,camp3:2.4}[AU.set]||1)*(0.75*Math.pow(Math.max(0,(I-0.1)/0.9),1.5)+0.1*T),now,1.2);AU.gTin.gain.setTargetAtTime(0,now,0.3);
+  AU.gEmb.gain.setTargetAtTime(AU.set==='danro'?0.9*co*(1-0.6*I):0,now,0.8);AU.lp.frequency.setTargetAtTime(1200+6800*Math.min(1,Math.max(I*1.3,0.6*T)+co*0.12),now,0.8);
   let n=((lit?0.1+1.15*I:0)+0.6*co*(1-I))*dt;while(Math.random()<n){auPop((Math.random()-0.5)*0.4,0.32*(0.1+0.9*Math.pow(Math.random(),2.5))*(0.45+0.55*Math.max(I,co)));n-=1;}
   let m=14*T*dt;while(m>0){if(Math.random()<Math.min(1,m))auTick();m-=1;}}
 function auTick(){const C=AU.ctx,I=AU.popIdx;if(!I)return;const k=I[Math.floor(Math.random()*I.length)];const s=C.createBufferSource();s.buffer=AU.pops;s.playbackRate.value=1.4+Math.random()*0.6;const g=C.createGain();g.gain.value=0.03+0.07*Math.random();s.connect(g);g.connect(auOut((Math.random()-0.5)*0.5));s.start(C.currentTime+Math.random()*0.05,k[0],Math.min(k[1],0.04));}
