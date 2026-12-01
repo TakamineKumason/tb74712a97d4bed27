@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>焚火タイマー ローポリ3D 試し v181</title>
+<title>焚火タイマー ローポリ3D 試し v182</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#cdb9a0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}img{-webkit-user-drag:none;-webkit-touch-callout:none}
 canvas{display:block}
@@ -73,7 +73,7 @@ body.wopen #win{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
 #win #tray{position:static;transform:none;width:auto;max-width:none;justify-content:flex-start;background:none;border:none;padding:0}
 </style>
 <script src="tex_data.js"></script><script src="tex_wear.js"></script><script src="tex_scene.js"></script>
-<script src="snd_data5.js"></script><script src="snd_rain.js"></script><script src="thumbs.js"></script><script src="snd_gear.js"></script><script src="snd_cat.js"></script>
+<script src="snd_data5.js"></script><script src="snd_rain.js"></script><script src="thumbs.js"></script><script src="snd_gear.js"></script><script src="snd_cat.js?v=182"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -1693,7 +1693,7 @@ function catUpd(dt){for(const key in ITEMS){if(kb(key)!=='cat')continue;const g=
     const tw=t-e[2],a=tw<0.3?Math.sin(tw/0.3*Math.PI)*0.5:0;const m=t-u.mt,ez=x=>x*x*(3-2*x),up=window.__catUp!==undefined?window.__catUp:m<0.6?ez(m/0.6):m<2.0?1-ez((m-0.6)/1.4):0,ang=-0.5*up;
     p.head=ang;const e0=e[1]===0?a:0,e1=e[1]===1?a:0;
     if(Math.abs(ang-p.la[0])>1e-4||Math.abs(e0-p.la[1])>1e-4||Math.abs(e1-p.la[2])>1e-4){p.la=[ang,e0,e1];catPose(p.catSkin.geometry,ang,e0,e1);}}}
-function catMeow(key){const g=ITEMS[key]&&ITEMS[key].g;if(g){catParts(g);const m=t-g.userData.mt;if(m>=0.6&&m<2.0){const q=(m-0.6)/1.4,u=1-q*q*(3-2*q);g.userData.mt=t-0.6*Math.sqrt(u)*0.9;}else if(m>=2.0)g.userData.mt=t;}try{auInit();}catch(_){}const C=AU.ctx;if(!C||!AU.master)return;const mK=['meow','meow2','meow3','meow4'].filter(k=>AU.buf[k]&&k!==AU.lastMeow);if(mK.length){const mk=mK[Math.floor(Math.random()*mK.length)];AU.lastMeow=mk;const sN=C.createBufferSource();sN.buffer=AU.buf[mk];sN.playbackRate.value=0.97+Math.random()*0.06;const gN=C.createGain();gN.gain.value=0.45;const pN=C.createStereoPanner();pN.pan.value=0.1;sN.connect(gN);gN.connect(pN);pN.connect(auAt(g));sN.start();return;}const now=C.currentTime+0.02,d=0.5+Math.random()*0.3,f0=520+Math.random()*140;
+function catMeow(key){const g=ITEMS[key]&&ITEMS[key].g;if(g){catParts(g);const m=t-g.userData.mt;if(m>=0.6&&m<2.0){const q=(m-0.6)/1.4,u=1-q*q*(3-2*q);g.userData.mt=t-0.6*Math.sqrt(u)*0.9;}else if(m>=2.0)g.userData.mt=t;}try{auInit();}catch(_){}const C=AU.ctx;if(!C||!AU.master)return;const mG={meow:1.29,meow7:1.12,meow8:1.24},mK=['meow','meow2','meow3','meow4','meow7','meow8','meow9','meow10'].filter(k=>AU.buf[k]&&k!==AU.lastMeow);if(mK.length){const mk=mK[Math.floor(Math.random()*mK.length)];AU.lastMeow=mk;const sN=C.createBufferSource();sN.buffer=AU.buf[mk];sN.playbackRate.value=0.97+Math.random()*0.06;const gN=C.createGain();gN.gain.value=0.45*(mG[mk]||1);const pN=C.createStereoPanner();pN.pan.value=0.1;sN.connect(gN);gN.connect(pN);pN.connect(auAt(g));sN.start();return;}const now=C.currentTime+0.02,d=0.5+Math.random()*0.3,f0=520+Math.random()*140;
   const o=C.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0*0.85,now);o.frequency.linearRampToValueAtTime(f0*1.2,now+d*0.35);o.frequency.linearRampToValueAtTime(f0*0.75,now+d);
   const vb=C.createOscillator();vb.frequency.value=6;const vg=C.createGain();vg.gain.value=f0*0.015;vb.connect(vg);vg.connect(o.frequency);
   const g2=C.createGain();g2.gain.setValueAtTime(0,now);g2.gain.linearRampToValueAtTime(0.32,now+0.05);g2.gain.setValueAtTime(0.32,now+d*0.6);g2.gain.linearRampToValueAtTime(0,now+d);
