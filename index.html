@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>焚火タイマー ローポリ3D 試し v188</title>
+<title>焚火タイマー ローポリ3D 試し v189</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:"Yu Gothic UI","Meiryo",sans-serif;color:#cdb9a0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}img{-webkit-user-drag:none;-webkit-touch-callout:none}
 canvas{display:block}
@@ -73,7 +73,7 @@ body.wopen #win{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
 #win #tray{position:static;transform:none;width:auto;max-width:none;justify-content:flex-start;background:none;border:none;padding:0}
 </style>
 <script src="tex_data.js"></script><script src="tex_wear.js"></script><script src="tex_scene.js"></script>
-<script src="snd_data5.js"></script><script src="snd_rain.js"></script><script src="thumbs.js?v=188"></script><script src="snd_gear.js"></script><script src="snd_cat.js?v=182"></script>
+<script src="snd_data5.js"></script><script src="snd_rain.js"></script><script src="thumbs.js?v=189"></script><script src="snd_gear.js"></script><script src="snd_cat.js?v=182"></script>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
@@ -1441,7 +1441,7 @@ function auInit(){if(AU.ctx){const C0=AU.ctx;if(C0.state==='running'){AU.tryAt=0
 function auStartSet(){if(!AU.ready)return;const C=AU.ctx,id=AU.set,b=AU.buf[id];AU.beds.forEach(s=>{try{s.stop();}catch(_){}});AU.beds=[];
   const src=(buf,off,rate=1)=>{const s=C.createBufferSource();s.buffer=buf;s.loop=true;s.playbackRate.value=rate;s.start(0,off%buf.duration);AU.beds.push(s);return s;};
   const r0=Math.random()*b.duration;
-  if(b.numberOfChannels>1)src(b,r0).connect(AU.gMain);else[-0.55,0.55].forEach((p,k)=>{const pn=C.createStereoPanner();pn.pan.value=p;src(b,r0+k*b.duration*0.5).connect(pn);pn.connect(AU.gMain);});
+  const hM=C.createBiquadFilter();hM.type='highpass';hM.frequency.value=id==='danro'?20:400;hM.Q.value=0.707;hM.connect(AU.gMain);if(b.numberOfChannels>1)src(b,r0).connect(hM);else[-0.55,0.55].forEach((p,k)=>{const pn=C.createStereoPanner();pn.pan.value=p;src(b,r0+k*b.duration*0.5).connect(pn);pn.connect(hM);});
   {const h=C.createBiquadFilter();h.type='highpass';h.frequency.value=1600;src(b,r0+7,1.25).connect(h);h.connect(AU.gTin);}
   if(id==='danro'&&AU.buf.emb)src(AU.buf.emb,Math.random()*60).connect(AU.gEmb);else{const l=C.createBiquadFilter();l.type='lowpass';l.frequency.value=1100;src(b,r0+13).connect(l);l.connect(AU.gEmb);}
   const pk=id==='danro'?'pops':id==='camp1'?'camp2_pops':id+'_pops';AU.pops=AU.buf[pk];auScene();auRain();AU.popIdx=SND_DATA[pk==='pops'?'popIdx':pk.replace('_pops','_popIdx')];}
@@ -1479,7 +1479,7 @@ function auMatch(){if(!AU.ready)return;const C=AU.ctx,x=0.25;
 const FIRE_P=new THREE.Vector3(0,0.16,0);function auDist(p){return Math.max(0.2,Math.min(2.5,4.26/Math.max(0.5,camera.position.distanceTo(p))));}
 function auAt(o){const gg=AU.ctx.createGain();gg.gain.value=o?auDist(o.getWorldPosition(new THREE.Vector3())):1;gg.connect(AU.master);return gg;}
 function auUpdate(dt){if(!AU.ready)return;const C=AU.ctx,now=C.currentTime,dv=auDist(FIRE_P);AU.dF.gain.setTargetAtTime(dv,now,0.1);AU.dK.gain.setTargetAtTime(dv,now,0.1);const co=Math.min(1,coalHeat),I=Math.min(1,auW/0.55),T=Math.min(1,auT/1.5),lit=logs.some(L=>L.lit&&!L.done);
-  AU.gMain.gain.setTargetAtTime(({camp1:1.8,camp2:1.1,camp3:2.4}[AU.set]||1)*(0.75*Math.pow(Math.max(0,(I-0.1)/0.9),1.5)+0.1*T),now,1.2);AU.gTin.gain.setTargetAtTime(0,now,0.3);
+  AU.gMain.gain.setTargetAtTime(({camp1:2.15,camp2:1.3,camp3:2.9}[AU.set]||1)*(0.75*Math.pow(Math.max(0,(I-0.1)/0.9),1.5)+0.1*T),now,1.2);AU.gTin.gain.setTargetAtTime(0,now,0.3);
   AU.gEmb.gain.setTargetAtTime(AU.set==='danro'?0.9*co*(1-0.6*I):0,now,0.8);AU.lp.frequency.setTargetAtTime(1200+6800*Math.min(1,Math.max(I*1.3,0.6*T)+co*0.12),now,0.8);
   let n=((lit?0.1+1.15*I:0)+0.6*co*(1-I))*dt;while(Math.random()<n){auPop((Math.random()-0.5)*0.4,0.32*(0.1+0.9*Math.pow(Math.random(),2.5))*(0.45+0.55*Math.max(I,co)));n-=1;}
   let m=14*T*dt;while(m>0){if(Math.random()<Math.min(1,m))auTick();m-=1;}}
